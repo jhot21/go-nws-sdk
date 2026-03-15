@@ -1,0 +1,73 @@
+// zones_test.go
+package nws
+
+import (
+	"fmt"
+	"net/http"
+	"testing"
+
+	"codeberg.org/jhot/go-sdk-base/testutil"
+)
+
+func TestGetZone(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/zones/forecast/DCZ001" {
+			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, `{
+			"properties": {
+				"id": "https://api.weather.gov/zones/forecast/DCZ001",
+				"name": "Washington DC",
+				"type": "public",
+				"state": "DC"
+			}
+		}`)
+	}))
+	c := &Client{client: base}
+
+	zone, err := c.GetZone("forecast", "DCZ001")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if zone.Name != "Washington DC" {
+		t.Errorf("Name = %q, want %q", zone.Name, "Washington DC")
+	}
+	if zone.State != "DC" {
+		t.Errorf("State = %q, want %q", zone.State, "DC")
+	}
+}
+
+func TestGetZoneForecast(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/zones/forecast/DCZ001/forecast" {
+			t.Errorf("unexpected path: %s", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, `{
+			"properties": {
+				"zone": "https://api.weather.gov/zones/forecast/DCZ001",
+				"updated": "2026-03-14T12:00:00Z",
+				"periods": [
+					{
+						"number": 1,
+						"name": "Tonight",
+						"detailedForecast": "Partly cloudy with a low of 58F."
+					}
+				]
+			}
+		}`)
+	}))
+	c := &Client{client: base}
+
+	zf, err := c.GetZoneForecast("forecast", "DCZ001")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if zf.Zone != "DCZ001" {
+		t.Errorf("Zone = %q, want %q", zf.Zone, "DCZ001")
+	}
+	if len(zf.Periods) != 1 {
+		t.Fatalf("len(Periods) = %d, want 1", len(zf.Periods))
+	}
+}

@@ -1,0 +1,65 @@
+// zones.go
+package nws
+
+import (
+	"fmt"
+	"path"
+)
+
+// GetZone returns a zone by type and ID.
+// zoneType is one of: "land", "marine", "forecast", "public", "coastal", "offshore", "fire", "county"
+func (c *Client) GetZone(zoneType, zoneID string) (Zone, error) {
+	var raw struct {
+		Properties struct {
+			Name  string `json:"name"`
+			Type  string `json:"type"`
+			State string `json:"state"`
+		} `json:"properties"`
+	}
+	apiPath := fmt.Sprintf("zones/%s/%s", zoneType, zoneID)
+	if err := c.client.Get(apiPath, &raw); err != nil {
+		return Zone{}, err
+	}
+	return Zone{
+		ID:       zoneID,
+		Name:     raw.Properties.Name,
+		ZoneType: raw.Properties.Type,
+		State:    raw.Properties.State,
+	}, nil
+}
+
+// GetZoneForecast returns the zone-level forecast for a zone.
+func (c *Client) GetZoneForecast(zoneType, zoneID string) (ZoneForecast, error) {
+	var raw struct {
+		Properties struct {
+			Zone    string `json:"zone"`
+			Updated string `json:"updated"`
+			Periods []struct {
+				Number           int    `json:"number"`
+				Name             string `json:"name"`
+				DetailedForecast string `json:"detailedForecast"`
+			} `json:"periods"`
+		} `json:"properties"`
+	}
+	apiPath := fmt.Sprintf("zones/%s/%s/forecast", zoneType, zoneID)
+	if err := c.client.Get(apiPath, &raw); err != nil {
+		return ZoneForecast{}, err
+	}
+
+	updated := parseTime(raw.Properties.Updated)
+	zoneIDFromURI := path.Base(raw.Properties.Zone)
+
+	periods := make([]ZoneForecastPeriod, len(raw.Properties.Periods))
+	for i, p := range raw.Properties.Periods {
+		periods[i] = ZoneForecastPeriod{
+			Number:           p.Number,
+			Name:             p.Name,
+			DetailedForecast: p.DetailedForecast,
+		}
+	}
+	return ZoneForecast{
+		Zone:    zoneIDFromURI,
+		Updated: updated,
+		Periods: periods,
+	}, nil
+}
