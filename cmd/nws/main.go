@@ -39,16 +39,15 @@ func main() {
 	}
 
 	fmt.Printf("\nCurrent Conditions (%s)\n", station.StationIdentifier)
-	if obs.Temperature.Value != nil {
-		tempF := nws.CelsiusToFahrenheit(obs.Temperature)
-		tempC := nws.UnitValueToCelsius(obs.Temperature)
+	if tempF, ok := nws.CelsiusToFahrenheit(obs.Temperature); ok {
+		tempC, _ := nws.UnitValueToCelsius(obs.Temperature)
 		fmt.Printf("  Temperature:  %.0f°F (%.1f°C)\n", tempF, tempC)
 	}
 	if obs.WindSpeed.Value != nil && obs.WindDirection.Value != nil {
 		fmt.Printf("  Wind:         %s at %.0f km/h\n", nws.CardinalDirection(*obs.WindDirection.Value), *obs.WindSpeed.Value)
 	}
-	if obs.DewPoint.Value != nil {
-		fmt.Printf("  Dewpoint:     %.0f°F\n", nws.CelsiusToFahrenheit(obs.DewPoint))
+	if dewF, ok := nws.CelsiusToFahrenheit(obs.DewPoint); ok {
+		fmt.Printf("  Dewpoint:     %.0f°F\n", dewF)
 	}
 	if obs.PrecipitationLastHour.Value != nil {
 		fmt.Printf("  Precip (1h):  %.2f mm\n", *obs.PrecipitationLastHour.Value)
