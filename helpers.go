@@ -1,0 +1,40 @@
+// helpers.go
+package nws
+
+import "fmt"
+
+// GetCurrentConditions is a convenience method that chains GetPoint → GetStations(Limit(1)) → GetLatestObservation.
+// Returns the nearest station and the latest observation from that station.
+func (c *Client) GetCurrentConditions(lat, lon float64) (ObservationStation, Observation, error) {
+	p, err := c.GetPoint(lat, lon)
+	if err != nil {
+		return ObservationStation{}, Observation{}, err
+	}
+	stations, err := c.GetStations(p, Limit(1))
+	if err != nil {
+		return ObservationStation{}, Observation{}, err
+	}
+	if len(stations) == 0 {
+		return ObservationStation{}, Observation{}, fmt.Errorf("no observation stations found for point (%g, %g)", lat, lon)
+	}
+	obs, err := c.GetLatestObservation(stations[0].StationIdentifier)
+	return stations[0], obs, err
+}
+
+// GetForecastByCoords is a convenience method that chains GetPoint → GetForecast.
+func (c *Client) GetForecastByCoords(lat, lon float64) (Forecast, error) {
+	p, err := c.GetPoint(lat, lon)
+	if err != nil {
+		return Forecast{}, err
+	}
+	return c.GetForecast(p)
+}
+
+// GetHourlyForecastByCoords is a convenience method that chains GetPoint → GetHourlyForecast.
+func (c *Client) GetHourlyForecastByCoords(lat, lon float64) (HourlyForecast, error) {
+	p, err := c.GetPoint(lat, lon)
+	if err != nil {
+		return HourlyForecast{}, err
+	}
+	return c.GetHourlyForecast(p)
+}
