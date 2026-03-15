@@ -1,0 +1,63 @@
+// products.go
+package nws
+
+import "fmt"
+
+type productRaw struct {
+	ID            string `json:"id"`
+	IssuingOffice string `json:"issuingOffice"`
+	ProductCode   string `json:"productCode"`
+	ProductName   string `json:"productName"`
+	IssuanceTime  string `json:"issuanceTime"`
+	ProductText   string `json:"productText"`
+}
+
+func mapProduct(raw productRaw) TextProduct {
+	return TextProduct{
+		ID:           raw.ID,
+		WFO:          raw.IssuingOffice,
+		ProductCode:  raw.ProductCode,
+		ProductName:  raw.ProductName,
+		IssuanceTime: parseTime(raw.IssuanceTime),
+		ProductText:  raw.ProductText,
+	}
+}
+
+// GetProduct returns a text product by its unique ID.
+func (c *Client) GetProduct(productID string) (TextProduct, error) {
+	var raw productRaw
+	path := fmt.Sprintf("products/%s", productID)
+	if err := c.client.Get(path, &raw); err != nil {
+		return TextProduct{}, err
+	}
+	return mapProduct(raw), nil
+}
+
+// GetLatestProduct returns the most recent product of a given type for a given location.
+// typeID is a product code like "AFD". locationID is a WFO ID like "LWX".
+func (c *Client) GetLatestProduct(typeID, locationID string) (TextProduct, error) {
+	var raw productRaw
+	path := fmt.Sprintf("products/types/%s/locations/%s/latest", typeID, locationID)
+	if err := c.client.Get(path, &raw); err != nil {
+		return TextProduct{}, err
+	}
+	return mapProduct(raw), nil
+}
+
+// GetProductTypes returns all available NWS product types.
+func (c *Client) GetProductTypes() ([]ProductType, error) {
+	var raw struct {
+		Graph []struct {
+			ProductCode string `json:"productCode"`
+			ProductName string `json:"productName"`
+		} `json:"@graph"`
+	}
+	if err := c.client.Get("products/types", &raw); err != nil {
+		return nil, err
+	}
+	types := make([]ProductType, len(raw.Graph))
+	for i, g := range raw.Graph {
+		types[i] = ProductType{ProductCode: g.ProductCode, ProductName: g.ProductName}
+	}
+	return types, nil
+}
