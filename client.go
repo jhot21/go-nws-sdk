@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"codeberg.org/jhot/go-sdk-base/httpclient"
-	"github.com/go-resty/resty/v2"
 )
 
 // Client is an NWS API client.
@@ -27,7 +26,5 @@ func New(userAgent string) *Client {
 
 // Limit returns a RequestOption that sets the ?limit= query parameter.
 func Limit(n int) httpclient.RequestOption {
-	return func(r *resty.Request) {
-		r.SetQueryParam("limit", strconv.Itoa(n))
-	}
+	return httpclient.WithQueryParam("limit", strconv.Itoa(n))
 }
