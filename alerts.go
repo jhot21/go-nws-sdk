@@ -84,20 +84,20 @@ func (c *Client) GetActiveAlerts(opts ...httpclient.RequestOption) ([]Alert, err
 }
 
 // GetAlertsByZone returns active alerts for a specific NWS zone ID (e.g. "DCZ001").
-func (c *Client) GetAlertsByZone(zoneID string) ([]Alert, error) {
+func (c *Client) GetAlertsByZone(zoneID string, opts ...httpclient.RequestOption) ([]Alert, error) {
 	var raw alertCollection
 	path := fmt.Sprintf("alerts/active/zone/%s", zoneID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return nil, err
 	}
 	return parseAlerts(raw)
 }
 
 // GetAlertsByArea returns active alerts for a state/territory area code (e.g. "DC", "MD").
-func (c *Client) GetAlertsByArea(area string) ([]Alert, error) {
+func (c *Client) GetAlertsByArea(area string, opts ...httpclient.RequestOption) ([]Alert, error) {
 	var raw alertCollection
 	path := fmt.Sprintf("alerts/active/area/%s", area)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return nil, err
 	}
 	return parseAlerts(raw)

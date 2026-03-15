@@ -4,6 +4,8 @@ package nws
 import (
 	"fmt"
 	"path"
+
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 )
 
 // ZoneType identifies the category of NWS forecast zone.
@@ -21,7 +23,7 @@ const (
 )
 
 // GetZone returns a zone by type and ID.
-func (c *Client) GetZone(zoneType ZoneType, zoneID string) (Zone, error) {
+func (c *Client) GetZone(zoneType ZoneType, zoneID string, opts ...httpclient.RequestOption) (Zone, error) {
 	var raw struct {
 		Properties struct {
 			Name  string `json:"name"`
@@ -30,7 +32,7 @@ func (c *Client) GetZone(zoneType ZoneType, zoneID string) (Zone, error) {
 		} `json:"properties"`
 	}
 	apiPath := fmt.Sprintf("zones/%s/%s", zoneType, zoneID)
-	if err := c.client.Get(apiPath, &raw); err != nil {
+	if err := c.client.Get(apiPath, &raw, opts...); err != nil {
 		return Zone{}, err
 	}
 	return Zone{
@@ -42,7 +44,7 @@ func (c *Client) GetZone(zoneType ZoneType, zoneID string) (Zone, error) {
 }
 
 // GetZoneForecast returns the zone-level forecast for a zone.
-func (c *Client) GetZoneForecast(zoneType ZoneType, zoneID string) (ZoneForecast, error) {
+func (c *Client) GetZoneForecast(zoneType ZoneType, zoneID string, opts ...httpclient.RequestOption) (ZoneForecast, error) {
 	var raw struct {
 		Properties struct {
 			Zone    string `json:"zone"`
@@ -55,7 +57,7 @@ func (c *Client) GetZoneForecast(zoneType ZoneType, zoneID string) (ZoneForecast
 		} `json:"properties"`
 	}
 	apiPath := fmt.Sprintf("zones/%s/%s/forecast", zoneType, zoneID)
-	if err := c.client.Get(apiPath, &raw); err != nil {
+	if err := c.client.Get(apiPath, &raw, opts...); err != nil {
 		return ZoneForecast{}, err
 	}
 

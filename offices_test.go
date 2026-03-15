@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
 
 func TestGetOffice(t *testing.T) {
@@ -74,5 +76,32 @@ func TestGetOfficeHeadlines(t *testing.T) {
 	}
 	if h.Summary == nil || *h.Summary != "Above normal temperatures expected." {
 		t.Errorf("Summary = %v, want non-nil", h.Summary)
+	}
+}
+
+func TestGetOffice_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/ld+json")
+		fmt.Fprint(w, `{
+			"id": "LWX",
+			"name": "Baltimore/Washington",
+			"address": {
+				"addressLocality": "Sterling",
+				"addressRegion": "VA"
+			},
+			"telephone": "703-996-2200"
+		}`)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetOffice("LWX", opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

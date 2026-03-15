@@ -6,8 +6,29 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
+
+func TestGetAlertsByZone_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, alertsJSON)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetAlertsByZone("DCZ001", opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
 
 const alertsJSON = `{
 	"features": [

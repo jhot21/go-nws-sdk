@@ -82,12 +82,12 @@ func (c *Client) GetObservations(stationID string, opts ...httpclient.RequestOpt
 }
 
 // GetLatestObservation returns the most recent observation for a station.
-func (c *Client) GetLatestObservation(stationID string) (Observation, error) {
+func (c *Client) GetLatestObservation(stationID string, opts ...httpclient.RequestOption) (Observation, error) {
 	var raw struct {
 		Properties observationRaw `json:"properties"`
 	}
 	path := fmt.Sprintf("stations/%s/observations/latest", stationID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return Observation{}, err
 	}
 	return mapObservation(raw.Properties)

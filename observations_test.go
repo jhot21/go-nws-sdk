@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
 
 func TestGetStations(t *testing.T) {
@@ -109,5 +111,33 @@ func TestGetObservations(t *testing.T) {
 	}
 	if len(observations) != 1 {
 		t.Fatalf("len(observations) = %d, want 1", len(observations))
+	}
+}
+
+func TestGetLatestObservation_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, `{
+			"properties": {
+				"timestamp": "2026-03-14T18:00:00Z",
+				"temperature": {"unitCode": "wmoUnit:degC", "value": 22.2},
+				"dewpoint": {"unitCode": "wmoUnit:degC", "value": 10.0},
+				"windDirection": {"unitCode": "wmoUnit:degree_(angle)", "value": 200},
+				"windSpeed": {"unitCode": "wmoUnit:km_h-1", "value": 19.0},
+				"precipitationLastHour": {"unitCode": "wmoUnit:mm", "value": null}
+			}
+		}`)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetLatestObservation("KDCA", opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

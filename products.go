@@ -1,7 +1,11 @@
 // products.go
 package nws
 
-import "fmt"
+import (
+	"fmt"
+
+	"codeberg.org/jhot/go-sdk-base/httpclient"
+)
 
 type productRaw struct {
 	ID            string `json:"id"`
@@ -28,10 +32,10 @@ func mapProduct(raw productRaw) (TextProduct, error) {
 }
 
 // GetProduct returns a text product by its unique ID.
-func (c *Client) GetProduct(productID string) (TextProduct, error) {
+func (c *Client) GetProduct(productID string, opts ...httpclient.RequestOption) (TextProduct, error) {
 	var raw productRaw
 	path := fmt.Sprintf("products/%s", productID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return TextProduct{}, err
 	}
 	return mapProduct(raw)
@@ -39,24 +43,24 @@ func (c *Client) GetProduct(productID string) (TextProduct, error) {
 
 // GetLatestProduct returns the most recent product of a given type for a given location.
 // typeID is a product code like "AFD". locationID is a WFO ID like "LWX".
-func (c *Client) GetLatestProduct(typeID, locationID string) (TextProduct, error) {
+func (c *Client) GetLatestProduct(typeID, locationID string, opts ...httpclient.RequestOption) (TextProduct, error) {
 	var raw productRaw
 	path := fmt.Sprintf("products/types/%s/locations/%s/latest", typeID, locationID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return TextProduct{}, err
 	}
 	return mapProduct(raw)
 }
 
 // GetProductTypes returns all available NWS product types.
-func (c *Client) GetProductTypes() ([]ProductType, error) {
+func (c *Client) GetProductTypes(opts ...httpclient.RequestOption) ([]ProductType, error) {
 	var raw struct {
 		Graph []struct {
 			ProductCode string `json:"productCode"`
 			ProductName string `json:"productName"`
 		} `json:"@graph"`
 	}
-	if err := c.client.Get("products/types", &raw); err != nil {
+	if err := c.client.Get("products/types", &raw, opts...); err != nil {
 		return nil, err
 	}
 	types := make([]ProductType, len(raw.Graph))

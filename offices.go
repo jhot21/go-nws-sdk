@@ -4,10 +4,12 @@ package nws
 import (
 	"fmt"
 	"path"
+
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 )
 
 // GetOffice returns an NWS forecast office by ID (e.g. "LWX").
-func (c *Client) GetOffice(officeID string) (Office, error) {
+func (c *Client) GetOffice(officeID string, opts ...httpclient.RequestOption) (Office, error) {
 	var raw struct {
 		Name    string `json:"name"`
 		Address struct {
@@ -17,7 +19,7 @@ func (c *Client) GetOffice(officeID string) (Office, error) {
 		Telephone string `json:"telephone"`
 	}
 	apiPath := fmt.Sprintf("offices/%s", officeID)
-	if err := c.client.Get(apiPath, &raw); err != nil {
+	if err := c.client.Get(apiPath, &raw, opts...); err != nil {
 		return Office{}, err
 	}
 	return Office{
@@ -30,7 +32,7 @@ func (c *Client) GetOffice(officeID string) (Office, error) {
 }
 
 // GetOfficeHeadlines returns news headlines for an NWS office.
-func (c *Client) GetOfficeHeadlines(officeID string) ([]OfficeHeadline, error) {
+func (c *Client) GetOfficeHeadlines(officeID string, opts ...httpclient.RequestOption) ([]OfficeHeadline, error) {
 	var raw struct {
 		Graph []struct {
 			ID      string  `json:"id"`
@@ -40,7 +42,7 @@ func (c *Client) GetOfficeHeadlines(officeID string) ([]OfficeHeadline, error) {
 		} `json:"@graph"`
 	}
 	apiPath := fmt.Sprintf("offices/%s/headlines", officeID)
-	if err := c.client.Get(apiPath, &raw); err != nil {
+	if err := c.client.Get(apiPath, &raw, opts...); err != nil {
 		return nil, err
 	}
 	headlines := make([]OfficeHeadline, len(raw.Graph))
