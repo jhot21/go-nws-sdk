@@ -6,9 +6,22 @@ import (
 	"path"
 )
 
+// ZoneType identifies the category of NWS forecast zone.
+type ZoneType string
+
+const (
+	ZoneTypeLand     ZoneType = "land"
+	ZoneTypeMarine   ZoneType = "marine"
+	ZoneTypeForecast ZoneType = "forecast"
+	ZoneTypePublic   ZoneType = "public"
+	ZoneTypeCoastal  ZoneType = "coastal"
+	ZoneTypeOffshore ZoneType = "offshore"
+	ZoneTypeFire     ZoneType = "fire"
+	ZoneTypeCounty   ZoneType = "county"
+)
+
 // GetZone returns a zone by type and ID.
-// zoneType is one of: "land", "marine", "forecast", "public", "coastal", "offshore", "fire", "county"
-func (c *Client) GetZone(zoneType, zoneID string) (Zone, error) {
+func (c *Client) GetZone(zoneType ZoneType, zoneID string) (Zone, error) {
 	var raw struct {
 		Properties struct {
 			Name  string `json:"name"`
@@ -29,7 +42,7 @@ func (c *Client) GetZone(zoneType, zoneID string) (Zone, error) {
 }
 
 // GetZoneForecast returns the zone-level forecast for a zone.
-func (c *Client) GetZoneForecast(zoneType, zoneID string) (ZoneForecast, error) {
+func (c *Client) GetZoneForecast(zoneType ZoneType, zoneID string) (ZoneForecast, error) {
 	var raw struct {
 		Properties struct {
 			Zone    string `json:"zone"`

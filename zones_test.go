@@ -26,7 +26,7 @@ func TestGetZone(t *testing.T) {
 	}))
 	c := &Client{client: base}
 
-	zone, err := c.GetZone("forecast", "DCZ001")
+	zone, err := c.GetZone(ZoneTypeForecast, "DCZ001")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -60,7 +60,7 @@ func TestGetZoneForecast(t *testing.T) {
 	}))
 	c := &Client{client: base}
 
-	zf, err := c.GetZoneForecast("forecast", "DCZ001")
+	zf, err := c.GetZoneForecast(ZoneTypeForecast, "DCZ001")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
