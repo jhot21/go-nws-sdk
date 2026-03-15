@@ -1,7 +1,11 @@
 // forecasts.go
 package nws
 
-import "fmt"
+import (
+	"fmt"
+
+	"codeberg.org/jhot/go-sdk-base/httpclient"
+)
 
 type forecastPeriodRaw struct {
 	Number           int     `json:"number"`
@@ -35,7 +39,7 @@ type hourlyPeriodRaw struct {
 
 // GetForecast returns the 12-hour gridpoint forecast for the given Point.
 // Each period covers day or night (roughly 12 hours).
-func (c *Client) GetForecast(p Point) (Forecast, error) {
+func (c *Client) GetForecast(p Point, opts ...httpclient.RequestOption) (Forecast, error) {
 	var raw struct {
 		Properties struct {
 			UpdateTime string              `json:"updateTime"`
@@ -44,7 +48,7 @@ func (c *Client) GetForecast(p Point) (Forecast, error) {
 		} `json:"properties"`
 	}
 	path := fmt.Sprintf("gridpoints/%s/%d,%d/forecast", p.GridID, p.GridX, p.GridY)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return Forecast{}, err
 	}
 
@@ -84,7 +88,7 @@ func (c *Client) GetForecast(p Point) (Forecast, error) {
 }
 
 // GetHourlyForecast returns the hourly gridpoint forecast for the given Point.
-func (c *Client) GetHourlyForecast(p Point) (HourlyForecast, error) {
+func (c *Client) GetHourlyForecast(p Point, opts ...httpclient.RequestOption) (HourlyForecast, error) {
 	var raw struct {
 		Properties struct {
 			UpdateTime string            `json:"updateTime"`
@@ -93,7 +97,7 @@ func (c *Client) GetHourlyForecast(p Point) (HourlyForecast, error) {
 		} `json:"properties"`
 	}
 	path := fmt.Sprintf("gridpoints/%s/%d,%d/forecast/hourly", p.GridID, p.GridX, p.GridY)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return HourlyForecast{}, err
 	}
 
@@ -119,6 +123,7 @@ func (c *Client) GetHourlyForecast(p Point) (HourlyForecast, error) {
 			Temperature:                rp.Temperature,
 			ShortForecast:              rp.ShortForecast,
 			ProbabilityOfPrecipitation: rp.ProbabilityOfPrecipitation,
+			// Note: NWS JSON key is "dewpoint" (lowercase p); Go convention capitalizes to DewPoint.
 			DewPoint:                   rp.Dewpoint,
 			RelativeHumidity:           rp.RelativeHumidity,
 		}

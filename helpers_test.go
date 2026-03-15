@@ -13,7 +13,7 @@ func TestGetCurrentConditions(t *testing.T) {
 	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/geo+json")
 		switch r.URL.Path {
-		case "/points/38.900000,-77.000000":
+		case "/points/38.9000,-77.0000":
 			fmt.Fprint(w, `{"id":"","properties":{"gridId":"LWX","gridX":95,"gridY":71,"timeZone":"America/New_York","radarStation":"KLWX"}}`)
 		case "/gridpoints/LWX/95,71/stations":
 			if r.URL.Query().Get("limit") != "1" {
@@ -45,7 +45,7 @@ func TestGetForecastByCoords(t *testing.T) {
 	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/geo+json")
 		switch r.URL.Path {
-		case "/points/38.900000,-77.000000":
+		case "/points/38.9000,-77.0000":
 			fmt.Fprint(w, `{"id":"","properties":{"gridId":"LWX","gridX":95,"gridY":71,"timeZone":"America/New_York","radarStation":"KLWX"}}`)
 		case "/gridpoints/LWX/95,71/forecast":
 			fmt.Fprint(w, `{"properties":{"updateTime":"2026-03-14T12:00:00Z","units":"us","periods":[]}}`)

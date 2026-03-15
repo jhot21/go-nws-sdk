@@ -11,7 +11,7 @@ import (
 
 func TestGetPoint(t *testing.T) {
 	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/points/38.900000,-77.000000" {
+		if r.URL.Path != "/points/38.9000,-77.0000" {
 			t.Errorf("unexpected path: %s", r.URL.Path)
 		}
 		w.Header().Set("Content-Type", "application/geo+json")
