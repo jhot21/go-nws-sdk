@@ -1,0 +1,7 @@
+# internal/gen/oapi-codegen.yaml
+package: gen
+generate:
+  models: true
+output: types.gen.go
+compatibility:
+  old-merge-schemas: true
