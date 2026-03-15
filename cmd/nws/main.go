@@ -3,7 +3,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"strconv"
 
@@ -46,7 +45,7 @@ func main() {
 		fmt.Printf("  Temperature:  %.0f°F (%.1f°C)\n", tempF, tempC)
 	}
 	if obs.WindSpeed.Value != nil && obs.WindDirection.Value != nil {
-		fmt.Printf("  Wind:         %s at %.0f km/h\n", cardinalDirection(*obs.WindDirection.Value), *obs.WindSpeed.Value)
+		fmt.Printf("  Wind:         %s at %.0f km/h\n", nws.CardinalDirection(*obs.WindDirection.Value), *obs.WindSpeed.Value)
 	}
 	if obs.DewPoint.Value != nil {
 		fmt.Printf("  Dewpoint:     %.0f°F\n", nws.CelsiusToFahrenheit(obs.DewPoint))
@@ -87,13 +86,4 @@ func main() {
 			fmt.Printf("    Expires: %s\n", a.Expires.Format("Mon Jan 2 3:04 PM MST"))
 		}
 	}
-}
-
-// cardinalDirection converts degrees to a compass direction string.
-// Uses double modulo to handle negative values from unusual sensor readings.
-func cardinalDirection(degrees float64) string {
-	directions := []string{"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
-		"S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"}
-	idx := ((int(math.Round(degrees/22.5)) % 16) + 16) % 16
-	return directions[idx]
 }

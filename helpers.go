@@ -1,7 +1,10 @@
 // helpers.go
 package nws
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 // GetCurrentConditions is a convenience method that chains GetPoint → GetStations(Limit(1)) → GetLatestObservation.
 // Returns the nearest station and the latest observation from that station.
@@ -19,6 +22,15 @@ func (c *Client) GetCurrentConditions(lat, lon float64) (ObservationStation, Obs
 	}
 	obs, err := c.GetLatestObservation(stations[0].StationIdentifier)
 	return stations[0], obs, err
+}
+
+// CardinalDirection converts a wind direction in degrees to a 16-point compass string (e.g. "NNE", "SW").
+// Uses double modulo to safely handle negative values from unusual sensor readings.
+func CardinalDirection(degrees float64) string {
+	directions := []string{"N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+		"S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"}
+	idx := ((int(math.Round(degrees/22.5)) % 16) + 16) % 16
+	return directions[idx]
 }
 
 // GetForecastByCoords is a convenience method that chains GetPoint → GetForecast.
