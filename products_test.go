@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
 
 func TestGetProduct(t *testing.T) {
@@ -91,5 +93,28 @@ func TestGetLatestProduct(t *testing.T) {
 	}
 	if product.ProductCode != "AFD" {
 		t.Errorf("ProductCode = %q, want %q", product.ProductCode, "AFD")
+	}
+}
+
+func TestGetProductTypes_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/ld+json")
+		fmt.Fprint(w, `{
+			"@graph": [
+				{"productCode": "AFD", "productName": "Area Forecast Discussion"}
+			]
+		}`)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetProductTypes(opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

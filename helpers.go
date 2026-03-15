@@ -38,8 +38,12 @@ func (c *Client) GetLatestObservationByPoint(p Point) (ObservationStation, Obser
 	return stations[0], obs, err
 }
 
-// GetAlertsByPoint returns active alerts for the forecast zone associated with a Point.
-// Equivalent to calling GetAlertsByZone(p.ForecastZone).
+// GetAlertsByPoint returns active alerts for the forecast zone associated with p.
+//
+// Note: only the forecast zone (e.g., "DCZ001") is queried. County zone alerts
+// (e.g., "DCC001") may not be duplicated to the forecast zone and could be missed.
+// Use GetAlertsByZone with p.ForecastZone directly, or call GetAlertsByArea with
+// the state abbreviation for broader coverage.
 func (c *Client) GetAlertsByPoint(p Point) ([]Alert, error) {
 	return c.GetAlertsByZone(p.ForecastZone)
 }

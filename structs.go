@@ -15,21 +15,21 @@ type UnitValue struct {
 }
 
 // CelsiusToFahrenheit converts a Celsius UnitValue to Fahrenheit.
-// Returns 0 if Value is nil.
-func CelsiusToFahrenheit(u UnitValue) float64 {
+// Returns (0, false) if Value is nil.
+func CelsiusToFahrenheit(u UnitValue) (float64, bool) {
 	if u.Value == nil {
-		return 0
+		return 0, false
 	}
-	return *u.Value*9/5 + 32
+	return *u.Value*9/5 + 32, true
 }
 
 // UnitValueToCelsius returns the Celsius value from a UnitValue.
-// Returns 0 if Value is nil.
-func UnitValueToCelsius(u UnitValue) float64 {
+// Returns (0, false) if Value is nil.
+func UnitValueToCelsius(u UnitValue) (float64, bool) {
 	if u.Value == nil {
-		return 0
+		return 0, false
 	}
-	return *u.Value
+	return *u.Value, true
 }
 
 // Point is the result of resolving a lat/lon to an NWS grid location.

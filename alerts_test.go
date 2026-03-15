@@ -6,8 +6,29 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
+
+func TestGetAlertsByZone_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, alertsJSON)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetAlertsByZone("DCZ001", opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
 
 const alertsJSON = `{
 	"features": [
@@ -80,6 +101,19 @@ func TestGetAlertsByZone(t *testing.T) {
 	}
 	if len(alerts) != 1 {
 		t.Fatalf("len(alerts) = %d, want 1", len(alerts))
+	}
+}
+
+func TestGetAlertsByZone_BadTimestamp(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/geo+json")
+		w.Write([]byte(`{"features":[{"properties":{"id":"wx1","areaDesc":"DC","severity":"Extreme","certainty":"Observed","urgency":"Immediate","event":"Test","headline":null,"description":"desc","instruction":"inst","sent":"NOT-A-DATE","effective":"2024-01-01T12:00:00Z","onset":null,"expires":"2024-01-01T18:00:00Z","ends":null}}]}`))
+	}))
+	c := &Client{client: base}
+
+	_, err := c.GetAlertsByZone("DCZ001")
+	if err == nil {
+		t.Fatal("expected error for malformed timestamp, got nil")
 	}
 }
 

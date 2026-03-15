@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"codeberg.org/jhot/go-sdk-base/httpclient"
 	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/go-resty/resty/v2"
 )
 
 func TestGetZone(t *testing.T) {
@@ -26,7 +28,7 @@ func TestGetZone(t *testing.T) {
 	}))
 	c := &Client{client: base}
 
-	zone, err := c.GetZone("forecast", "DCZ001")
+	zone, err := c.GetZone(ZoneTypeForecast, "DCZ001")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -60,7 +62,7 @@ func TestGetZoneForecast(t *testing.T) {
 	}))
 	c := &Client{client: base}
 
-	zf, err := c.GetZoneForecast("forecast", "DCZ001")
+	zf, err := c.GetZoneForecast(ZoneTypeForecast, "DCZ001")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -69,5 +71,31 @@ func TestGetZoneForecast(t *testing.T) {
 	}
 	if len(zf.Periods) != 1 {
 		t.Fatalf("len(Periods) = %d, want 1", len(zf.Periods))
+	}
+}
+
+func TestGetZone_ForwardsRequestOption(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Test-Option") != "sentinel" {
+			t.Errorf("expected X-Test-Option header to be forwarded")
+		}
+		w.Header().Set("Content-Type", "application/geo+json")
+		fmt.Fprint(w, `{
+			"properties": {
+				"id": "https://api.weather.gov/zones/forecast/DCZ001",
+				"name": "Washington DC",
+				"type": "public",
+				"state": "DC"
+			}
+		}`)
+	}))
+	c := &Client{client: base}
+
+	opt := httpclient.RequestOption(func(r *resty.Request) {
+		r.SetHeader("X-Test-Option", "sentinel")
+	})
+	_, err := c.GetZone(ZoneTypeForecast, "DCZ001", opt)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
 	}
 }

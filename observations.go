@@ -17,15 +17,19 @@ type observationRaw struct {
 	PrecipitationLastHour UnitValue `json:"precipitationLastHour"`
 }
 
-func mapObservation(raw observationRaw) Observation {
+func mapObservation(raw observationRaw) (Observation, error) {
+	ts, err := parseTime(raw.Timestamp)
+	if err != nil {
+		return Observation{}, err
+	}
 	return Observation{
-		Timestamp:             parseTime(raw.Timestamp),
+		Timestamp:             ts,
 		Temperature:           raw.Temperature,
 		DewPoint:              raw.Dewpoint,
 		WindDirection:         raw.WindDirection,
 		WindSpeed:             raw.WindSpeed,
 		PrecipitationLastHour: raw.PrecipitationLastHour,
-	}
+	}, nil
 }
 
 // GetStations returns the observation stations associated with the given Point.
@@ -54,8 +58,10 @@ func (c *Client) GetStations(p Point, opts ...httpclient.RequestOption) ([]Obser
 	return stations, nil
 }
 
-// GetObservations returns recent observations for a station.
-// v1 returns the first page only (NWS paginates this endpoint).
+// GetObservations returns recent observations for a weather station.
+//
+// Note: only the first page of results is returned. Use Limit to reduce the
+// number returned. Pagination is not yet supported.
 func (c *Client) GetObservations(stationID string, opts ...httpclient.RequestOption) ([]Observation, error) {
 	var raw struct {
 		Features []struct {
@@ -68,19 +74,23 @@ func (c *Client) GetObservations(stationID string, opts ...httpclient.RequestOpt
 	}
 	obs := make([]Observation, len(raw.Features))
 	for i, f := range raw.Features {
-		obs[i] = mapObservation(f.Properties)
+		o, err := mapObservation(f.Properties)
+		if err != nil {
+			return nil, err
+		}
+		obs[i] = o
 	}
 	return obs, nil
 }
 
 // GetLatestObservation returns the most recent observation for a station.
-func (c *Client) GetLatestObservation(stationID string) (Observation, error) {
+func (c *Client) GetLatestObservation(stationID string, opts ...httpclient.RequestOption) (Observation, error) {
 	var raw struct {
 		Properties observationRaw `json:"properties"`
 	}
 	path := fmt.Sprintf("stations/%s/observations/latest", stationID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return Observation{}, err
 	}
-	return mapObservation(raw.Properties), nil
+	return mapObservation(raw.Properties)
 }

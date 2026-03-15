@@ -1,22 +1,28 @@
 // radar.go
 package nws
 
-import "fmt"
+import (
+	"fmt"
+
+	"codeberg.org/jhot/go-sdk-base/httpclient"
+)
+
+type radarStationRaw struct {
+	StationIdentifier string `json:"stationIdentifier"`
+	Name              string `json:"name"`
+	StationType       string `json:"stationType"`
+}
 
 // GetRadarStations returns all NWS radar stations.
 // Note: radar endpoints have empty schemas in the OpenAPI spec;
 // fields are sourced from live API inspection and may need adjustment.
-func (c *Client) GetRadarStations() ([]RadarStation, error) {
+func (c *Client) GetRadarStations(opts ...httpclient.RequestOption) ([]RadarStation, error) {
 	var raw struct {
 		Features []struct {
-			Properties struct {
-				StationIdentifier string `json:"stationIdentifier"`
-				Name              string `json:"name"`
-				StationType       string `json:"stationType"`
-			} `json:"properties"`
+			Properties radarStationRaw `json:"properties"`
 		} `json:"features"`
 	}
-	if err := c.client.Get("radar/stations", &raw); err != nil {
+	if err := c.client.Get("radar/stations", &raw, opts...); err != nil {
 		return nil, err
 	}
 	stations := make([]RadarStation, len(raw.Features))
@@ -31,16 +37,12 @@ func (c *Client) GetRadarStations() ([]RadarStation, error) {
 }
 
 // GetRadarStation returns a single NWS radar station by ID (e.g. "KLWX").
-func (c *Client) GetRadarStation(stationID string) (RadarStation, error) {
+func (c *Client) GetRadarStation(stationID string, opts ...httpclient.RequestOption) (RadarStation, error) {
 	var raw struct {
-		Properties struct {
-			StationIdentifier string `json:"stationIdentifier"`
-			Name              string `json:"name"`
-			StationType       string `json:"stationType"`
-		} `json:"properties"`
+		Properties radarStationRaw `json:"properties"`
 	}
 	path := fmt.Sprintf("radar/stations/%s", stationID)
-	if err := c.client.Get(path, &raw); err != nil {
+	if err := c.client.Get(path, &raw, opts...); err != nil {
 		return RadarStation{}, err
 	}
 	return RadarStation{
