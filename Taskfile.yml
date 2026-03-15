@@ -14,7 +14,7 @@ tasks:
   build:
     desc: Build the SDK and CLI
     cmds:
-      - go build ./...
+      - go build . ./cmd/nws/...
 
   example:
     desc: "Run the example CLI (usage: task example -- 38.9 -77.0)"

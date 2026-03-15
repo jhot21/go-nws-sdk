@@ -280,6 +280,13 @@ const (
 	GridpointHourlyForecastPeriodWindDirectionWSW GridpointHourlyForecastPeriodWindDirection = "WSW"
 )
 
+// Defines values for IconsSize0.
+const (
+	IconsSize0Large  IconsSize0 = "large"
+	IconsSize0Medium IconsSize0 = "medium"
+	IconsSize0Small  IconsSize0 = "small"
+)
+
 // Defines values for LandRegionCode.
 const (
 	LandRegionCodeAR LandRegionCode = "AR"
@@ -745,9 +752,9 @@ const (
 
 // Defines values for Size0.
 const (
-	Large  Size0 = "large"
-	Medium Size0 = "medium"
-	Small  Size0 = "small"
+	Size0Large  Size0 = "large"
+	Size0Medium Size0 = "medium"
+	Size0Small  Size0 = "small"
 )
 
 // Defines values for ObsStationsParamsFeatureFlags.
@@ -1800,6 +1807,17 @@ type ISO8601Interval1 = string
 // ISO8601Interval2 defines model for .
 type ISO8601Interval2 = string
 
+// IconsSize defines model for IconsSize.
+type IconsSize struct {
+	union json.RawMessage
+}
+
+// IconsSize0 defines model for IconsSize.0.
+type IconsSize0 string
+
+// IconsSize1 defines model for .
+type IconsSize1 = int
+
 // JsonLdContext defines model for JsonLdContext.
 type JsonLdContext struct {
 	union json.RawMessage
@@ -2088,7 +2106,7 @@ type ObservationStationJsonLd struct {
 // Office defines model for Office.
 type Office struct {
 	Context *JsonLdContext `json:"@context,omitempty"`
-	Id      *string        `json:"@id,omitempty"`
+	AtId    *string        `json:"@id,omitempty"`
 	Type    *OfficeAtType  `json:"@type,omitempty"`
 	Address *struct {
 		Type            *OfficeAddressAtType `json:"@type,omitempty"`
@@ -2120,7 +2138,7 @@ type OfficeAddressAtType string
 // OfficeHeadline defines model for OfficeHeadline.
 type OfficeHeadline struct {
 	Context      *JsonLdContext `json:"@context,omitempty"`
-	Id           *string        `json:"@id,omitempty"`
+	AtId         *string        `json:"@id,omitempty"`
 	Content      *string        `json:"content,omitempty"`
 	Id           *string        `json:"id,omitempty"`
 	Important    *bool          `json:"important,omitempty"`
@@ -2148,7 +2166,7 @@ type PaginationInfo struct {
 type Point struct {
 	Context *JsonLdContext `json:"@context,omitempty"`
 	Id      *string        `json:"@id,omitempty"`
-	Type    *PointAtType   `json:"@type,omitempty"`
+	AtType  *PointAtType   `json:"@type,omitempty"`
 
 	// AstronomicalData An object representing sunrise, sunset, and twilight information for a location.
 	AstronomicalData *AstronomicalData `json:"astronomicalData,omitempty"`
@@ -2345,7 +2363,7 @@ type StateTerritoryCode string
 // TextProduct defines model for TextProduct.
 type TextProduct struct {
 	Context         *JsonLdContext `json:"@context,omitempty"`
-	Id              *string        `json:"@id,omitempty"`
+	AtId            *string        `json:"@id,omitempty"`
 	Id              *string        `json:"id,omitempty"`
 	IssuanceTime    *time.Time     `json:"issuanceTime,omitempty"`
 	IssuingOffice   *string        `json:"issuingOffice,omitempty"`
@@ -2389,8 +2407,8 @@ type UnitOfMeasure = string
 // Zone defines model for Zone.
 type Zone struct {
 	Context                 *JsonLdContext `json:"@context,omitempty"`
-	Id                      *string        `json:"@id,omitempty"`
-	Type                    *ZoneAtType    `json:"@type,omitempty"`
+	AtId                    *string        `json:"@id,omitempty"`
+	AtType                  *ZoneAtType    `json:"@type,omitempty"`
 	AwipsLocationIdentifier *string        `json:"awipsLocationIdentifier,omitempty"`
 	// Deprecated:
 	Cwa            *[]NWSForecastOfficeId `json:"cwa,omitempty"`
@@ -2829,19 +2847,11 @@ type Size1 = int
 // IconsDualConditionParams defines parameters for IconsDualCondition.
 type IconsDualConditionParams struct {
 	// Size Font size
-	Size *struct {
-		union json.RawMessage
-	} `form:"size,omitempty" json:"size,omitempty"`
+	Size *IconsSize `form:"size,omitempty" json:"size,omitempty"`
 
 	// Fontsize Font size
 	Fontsize *int `form:"fontsize,omitempty" json:"fontsize,omitempty"`
 }
-
-// Size0 defines parameters for IconsDualCondition.
-type Size0 string
-
-// Size1 defines parameters for IconsDualCondition.
-type Size1 = int
 
 // ProductsQueryParams defines parameters for ProductsQuery.
 type ProductsQueryParams struct {
@@ -4137,6 +4147,68 @@ func (t ISO8601Interval) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ISO8601Interval) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsIconsSize0 returns the union data inside the IconsSize as a IconsSize0
+func (t IconsSize) AsIconsSize0() (IconsSize0, error) {
+	var body IconsSize0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIconsSize0 overwrites any union data inside the IconsSize as the provided IconsSize0
+func (t *IconsSize) FromIconsSize0(v IconsSize0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIconsSize0 performs a merge with any union data inside the IconsSize, using the provided IconsSize0
+func (t *IconsSize) MergeIconsSize0(v IconsSize0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsIconsSize1 returns the union data inside the IconsSize as a IconsSize1
+func (t IconsSize) AsIconsSize1() (IconsSize1, error) {
+	var body IconsSize1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIconsSize1 overwrites any union data inside the IconsSize as the provided IconsSize1
+func (t *IconsSize) FromIconsSize1(v IconsSize1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIconsSize1 performs a merge with any union data inside the IconsSize, using the provided IconsSize1
+func (t *IconsSize) MergeIconsSize1(v IconsSize1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t IconsSize) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *IconsSize) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
