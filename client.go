@@ -18,7 +18,7 @@ type Client struct {
 func New(userAgent string) *Client {
 	return &Client{
 		client: httpclient.New("https://api.weather.gov",
-			httpclient.WithHeader("User-Agent", userAgent),
+			httpclient.WithUserAgent(userAgent),
 			httpclient.WithHeader("Accept", "application/geo+json, application/ld+json"),
 		),
 	}
