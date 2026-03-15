@@ -1,7 +1,10 @@
 // points.go
 package nws
 
-import "fmt"
+import (
+	"fmt"
+	"path"
+)
 
 // GetPoint resolves a lat/lon coordinate to an NWS grid point.
 // Returns a Point with grid information needed to fetch forecasts and observations.
@@ -14,10 +17,11 @@ func (c *Client) GetPoint(lat, lon float64) (Point, error) {
 			GridY        int    `json:"gridY"`
 			TimeZone     string `json:"timeZone"`
 			RadarStation string `json:"radarStation"`
+			ForecastZone string `json:"forecastZone"`
 		} `json:"properties"`
 	}
-	path := fmt.Sprintf("points/%f,%f", lat, lon)
-	if err := c.client.Get(path, &raw); err != nil {
+	apiPath := fmt.Sprintf("points/%f,%f", lat, lon)
+	if err := c.client.Get(apiPath, &raw); err != nil {
 		return Point{}, err
 	}
 	return Point{
@@ -29,5 +33,6 @@ func (c *Client) GetPoint(lat, lon float64) (Point, error) {
 		Lon:          lon,
 		TimeZone:     raw.Properties.TimeZone,
 		RadarStation: raw.Properties.RadarStation,
+		ForecastZone: path.Base(raw.Properties.ForecastZone),
 	}, nil
 }

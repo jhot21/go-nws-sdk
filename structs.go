@@ -43,6 +43,7 @@ type Point struct {
 	Lon          float64
 	TimeZone     string
 	RadarStation string
+	ForecastZone string // zone ID extracted from URI, e.g. "DCZ001"
 }
 
 // WebURL returns the forecast.weather.gov URL for this point.

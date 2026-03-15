@@ -44,21 +44,50 @@ hourly, err  := c.GetHourlyForecastByCoords(38.9, -77.0)
 
 ### Observations
 
-```go
-stations, err := c.GetStations(point)
-obs, err      := c.GetLatestObservation("KDCA")
-obs, err      := c.GetObservations("KDCA")
+Starting from a `Point` (recommended for new code):
 
-// Convenience: nearest station + latest observation
+```go
+// Nearest station + latest observation in one call
+station, obs, err := c.GetLatestObservationByPoint(point)
+
+// Or get all nearby stations first, then pick one
+stations, err := c.GetStations(point)
+obs, err      := c.GetLatestObservation(stations[0].StationIdentifier)
+obs, err      := c.GetObservations(stations[0].StationIdentifier)
+```
+
+Starting from a known station ID:
+
+```go
+obs, err := c.GetLatestObservation("KDCA")
+obs, err := c.GetObservations("KDCA")
+```
+
+Convenience — resolve coordinates directly to conditions:
+
+```go
 station, obs, err := c.GetCurrentConditions(38.9, -77.0)
 ```
 
 ### Alerts
 
+Starting from a `Point` (uses the point's forecast zone):
+
 ```go
-alerts, err := c.GetActiveAlerts()
+alerts, err := c.GetAlertsByPoint(point)
+```
+
+Starting from a known zone or area:
+
+```go
 alerts, err := c.GetAlertsByZone("DCZ001")
 alerts, err := c.GetAlertsByArea("DC")
+```
+
+All active alerts (paginated; v1 returns first page):
+
+```go
+alerts, err := c.GetActiveAlerts()
 ```
 
 ### Radar

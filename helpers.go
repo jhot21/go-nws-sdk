@@ -24,6 +24,26 @@ func (c *Client) GetCurrentConditions(lat, lon float64) (ObservationStation, Obs
 	return stations[0], obs, err
 }
 
+// GetLatestObservationByPoint returns the nearest observation station and its latest observation for a Point.
+// Equivalent to calling GetStations(p, Limit(1)) then GetLatestObservation on the first result.
+func (c *Client) GetLatestObservationByPoint(p Point) (ObservationStation, Observation, error) {
+	stations, err := c.GetStations(p, Limit(1))
+	if err != nil {
+		return ObservationStation{}, Observation{}, err
+	}
+	if len(stations) == 0 {
+		return ObservationStation{}, Observation{}, fmt.Errorf("no observation stations found for point %s/%d,%d", p.GridID, p.GridX, p.GridY)
+	}
+	obs, err := c.GetLatestObservation(stations[0].StationIdentifier)
+	return stations[0], obs, err
+}
+
+// GetAlertsByPoint returns active alerts for the forecast zone associated with a Point.
+// Equivalent to calling GetAlertsByZone(p.ForecastZone).
+func (c *Client) GetAlertsByPoint(p Point) ([]Alert, error) {
+	return c.GetAlertsByZone(p.ForecastZone)
+}
+
 // CardinalDirection converts a wind direction in degrees to a 16-point compass string (e.g. "NNE", "SW").
 // Uses double modulo to safely handle negative values from unusual sensor readings.
 func CardinalDirection(degrees float64) string {
