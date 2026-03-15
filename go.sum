@@ -1,0 +1,6 @@
+codeberg.org/jhot/go-sdk-base v0.1.0-b1 h1:87OR+maBOZgI/eINLQL5o1AurTkYud7TydUUnYye7Tc=
+codeberg.org/jhot/go-sdk-base v0.1.0-b1/go.mod h1:ykUm2QR/lmnrGdPrQsfblRyIXgj2MWsu9aAFzFE1OgE=
+github.com/go-resty/resty/v2 v2.17.2 h1:FQW5oHYcIlkCNrMD2lloGScxcHJ0gkjshV3qcQAyHQk=
+github.com/go-resty/resty/v2 v2.17.2/go.mod h1:kCKZ3wWmwJaNc7S29BRtUhJwy7iqmn+2mLtQrOyQlVA=
+golang.org/x/net v0.43.0 h1:lat02VYK2j4aLzMzecihNvTlJNQUq316m2Mr9rnM6YE=
+golang.org/x/net v0.43.0/go.mod h1:vhO1fvI4dGsIjh73sWfUVjj3N7CA9WkKJNQm2svM6Jg=
