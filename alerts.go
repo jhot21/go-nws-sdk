@@ -30,7 +30,19 @@ type alertCollection struct {
 	} `json:"features"`
 }
 
-func mapAlert(raw alertRaw) Alert {
+func mapAlert(raw alertRaw) (Alert, error) {
+	sent, err := parseTime(raw.Sent)
+	if err != nil {
+		return Alert{}, err
+	}
+	effective, err := parseTime(raw.Effective)
+	if err != nil {
+		return Alert{}, err
+	}
+	expires, err := parseTime(raw.Expires)
+	if err != nil {
+		return Alert{}, err
+	}
 	return Alert{
 		ID:          raw.ID,
 		AreaDesc:    raw.AreaDesc,
@@ -41,20 +53,24 @@ func mapAlert(raw alertRaw) Alert {
 		Headline:    raw.Headline,
 		Description: raw.Description,
 		Instruction: raw.Instruction,
-		Sent:        parseTime(raw.Sent),
-		Effective:   parseTime(raw.Effective),
+		Sent:        sent,
+		Effective:   effective,
 		Onset:       parseTimePtr(raw.Onset),
-		Expires:     parseTime(raw.Expires),
+		Expires:     expires,
 		Ends:        parseTimePtr(raw.Ends),
-	}
+	}, nil
 }
 
-func parseAlerts(raw alertCollection) []Alert {
+func parseAlerts(raw alertCollection) ([]Alert, error) {
 	alerts := make([]Alert, len(raw.Features))
 	for i, f := range raw.Features {
-		alerts[i] = mapAlert(f.Properties)
+		a, err := mapAlert(f.Properties)
+		if err != nil {
+			return nil, err
+		}
+		alerts[i] = a
 	}
-	return alerts
+	return alerts, nil
 }
 
 // GetActiveAlerts returns all currently active weather alerts.
@@ -64,7 +80,7 @@ func (c *Client) GetActiveAlerts(opts ...httpclient.RequestOption) ([]Alert, err
 	if err := c.client.Get("alerts/active", &raw, opts...); err != nil {
 		return nil, err
 	}
-	return parseAlerts(raw), nil
+	return parseAlerts(raw)
 }
 
 // GetAlertsByZone returns active alerts for a specific NWS zone ID (e.g. "DCZ001").
@@ -74,7 +90,7 @@ func (c *Client) GetAlertsByZone(zoneID string) ([]Alert, error) {
 	if err := c.client.Get(path, &raw); err != nil {
 		return nil, err
 	}
-	return parseAlerts(raw), nil
+	return parseAlerts(raw)
 }
 
 // GetAlertsByArea returns active alerts for a state/territory area code (e.g. "DC", "MD").
@@ -84,5 +100,5 @@ func (c *Client) GetAlertsByArea(area string) ([]Alert, error) {
 	if err := c.client.Get(path, &raw); err != nil {
 		return nil, err
 	}
-	return parseAlerts(raw), nil
+	return parseAlerts(raw)
 }

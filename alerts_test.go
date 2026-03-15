@@ -83,6 +83,19 @@ func TestGetAlertsByZone(t *testing.T) {
 	}
 }
 
+func TestGetAlertsByZone_BadTimestamp(t *testing.T) {
+	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/geo+json")
+		w.Write([]byte(`{"features":[{"properties":{"id":"wx1","areaDesc":"DC","severity":"Extreme","certainty":"Observed","urgency":"Immediate","event":"Test","headline":null,"description":"desc","instruction":"inst","sent":"NOT-A-DATE","effective":"2024-01-01T12:00:00Z","onset":null,"expires":"2024-01-01T18:00:00Z","ends":null}}]}`))
+	}))
+	c := &Client{client: base}
+
+	_, err := c.GetAlertsByZone("DCZ001")
+	if err == nil {
+		t.Fatal("expected error for malformed timestamp, got nil")
+	}
+}
+
 func TestGetAlertsByArea(t *testing.T) {
 	base := testutil.NewTestServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/alerts/active/area/DC" {

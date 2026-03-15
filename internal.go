@@ -1,7 +1,10 @@
 // internal.go
 package nws
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // derefString returns the string value of s, or "" if s is nil.
 func derefString(s *string) string {
@@ -12,10 +15,16 @@ func derefString(s *string) string {
 }
 
 // parseTime parses an RFC3339 time string.
-// Returns zero time.Time on error — callers should treat zero as "unknown" not "epoch".
-func parseTime(s string) time.Time {
-	t, _ := time.Parse(time.RFC3339, s)
-	return t
+// Returns an error if s is non-empty and cannot be parsed.
+func parseTime(s string) (time.Time, error) {
+	if s == "" {
+		return time.Time{}, nil
+	}
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("parseTime: %q: %w", s, err)
+	}
+	return t, nil
 }
 
 // parseTimePtr parses an RFC3339 time string pointer. Returns nil if s is nil or unparseable.

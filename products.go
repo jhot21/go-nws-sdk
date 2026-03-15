@@ -12,15 +12,19 @@ type productRaw struct {
 	ProductText   string `json:"productText"`
 }
 
-func mapProduct(raw productRaw) TextProduct {
+func mapProduct(raw productRaw) (TextProduct, error) {
+	issuanceTime, err := parseTime(raw.IssuanceTime)
+	if err != nil {
+		return TextProduct{}, err
+	}
 	return TextProduct{
 		ID:           raw.ID,
 		WFO:          raw.IssuingOffice,
 		ProductCode:  raw.ProductCode,
 		ProductName:  raw.ProductName,
-		IssuanceTime: parseTime(raw.IssuanceTime),
+		IssuanceTime: issuanceTime,
 		ProductText:  raw.ProductText,
-	}
+	}, nil
 }
 
 // GetProduct returns a text product by its unique ID.
@@ -30,7 +34,7 @@ func (c *Client) GetProduct(productID string) (TextProduct, error) {
 	if err := c.client.Get(path, &raw); err != nil {
 		return TextProduct{}, err
 	}
-	return mapProduct(raw), nil
+	return mapProduct(raw)
 }
 
 // GetLatestProduct returns the most recent product of a given type for a given location.
@@ -41,7 +45,7 @@ func (c *Client) GetLatestProduct(typeID, locationID string) (TextProduct, error
 	if err := c.client.Get(path, &raw); err != nil {
 		return TextProduct{}, err
 	}
-	return mapProduct(raw), nil
+	return mapProduct(raw)
 }
 
 // GetProductTypes returns all available NWS product types.

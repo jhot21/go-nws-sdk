@@ -46,7 +46,10 @@ func (c *Client) GetZoneForecast(zoneType, zoneID string) (ZoneForecast, error) 
 		return ZoneForecast{}, err
 	}
 
-	updated := parseTime(raw.Properties.Updated)
+	updated, err := parseTime(raw.Properties.Updated)
+	if err != nil {
+		return ZoneForecast{}, err
+	}
 	zoneIDFromURI := path.Base(raw.Properties.Zone)
 
 	periods := make([]ZoneForecastPeriod, len(raw.Properties.Periods))

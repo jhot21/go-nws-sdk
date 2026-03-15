@@ -48,14 +48,25 @@ func (c *Client) GetForecast(p Point) (Forecast, error) {
 		return Forecast{}, err
 	}
 
-	updated := parseTime(raw.Properties.UpdateTime)
+	updated, err := parseTime(raw.Properties.UpdateTime)
+	if err != nil {
+		return Forecast{}, err
+	}
 	periods := make([]ForecastPeriod, len(raw.Properties.Periods))
 	for i, rp := range raw.Properties.Periods {
+		startTime, err := parseTime(rp.StartTime)
+		if err != nil {
+			return Forecast{}, err
+		}
+		endTime, err := parseTime(rp.EndTime)
+		if err != nil {
+			return Forecast{}, err
+		}
 		periods[i] = ForecastPeriod{
 			Number:           rp.Number,
 			Name:             rp.Name,
-			StartTime:        parseTime(rp.StartTime),
-			EndTime:          parseTime(rp.EndTime),
+			StartTime:        startTime,
+			EndTime:          endTime,
 			IsDaytime:        rp.IsDaytime,
 			Temperature:      rp.Temperature,
 			TemperatureUnit:  rp.TemperatureUnit,
@@ -86,13 +97,24 @@ func (c *Client) GetHourlyForecast(p Point) (HourlyForecast, error) {
 		return HourlyForecast{}, err
 	}
 
-	updated := parseTime(raw.Properties.UpdateTime)
+	updated, err := parseTime(raw.Properties.UpdateTime)
+	if err != nil {
+		return HourlyForecast{}, err
+	}
 	periods := make([]HourlyPeriod, len(raw.Properties.Periods))
 	for i, rp := range raw.Properties.Periods {
+		startTime, err := parseTime(rp.StartTime)
+		if err != nil {
+			return HourlyForecast{}, err
+		}
+		endTime, err := parseTime(rp.EndTime)
+		if err != nil {
+			return HourlyForecast{}, err
+		}
 		periods[i] = HourlyPeriod{
 			Number:                     rp.Number,
-			StartTime:                  parseTime(rp.StartTime),
-			EndTime:                    parseTime(rp.EndTime),
+			StartTime:                  startTime,
+			EndTime:                    endTime,
 			IsDaytime:                  rp.IsDaytime,
 			Temperature:                rp.Temperature,
 			ShortForecast:              rp.ShortForecast,
