@@ -58,8 +58,10 @@ func (c *Client) GetStations(p Point, opts ...httpclient.RequestOption) ([]Obser
 	return stations, nil
 }
 
-// GetObservations returns recent observations for a station.
-// v1 returns the first page only (NWS paginates this endpoint).
+// GetObservations returns recent observations for a weather station.
+//
+// Note: only the first page of results is returned. Use Limit to reduce the
+// number returned. Pagination is not yet supported.
 func (c *Client) GetObservations(stationID string, opts ...httpclient.RequestOption) ([]Observation, error) {
 	var raw struct {
 		Features []struct {

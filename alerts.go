@@ -73,8 +73,12 @@ func parseAlerts(raw alertCollection) ([]Alert, error) {
 	return alerts, nil
 }
 
-// GetActiveAlerts returns all currently active weather alerts.
-// v1 returns the first page only.
+// GetActiveAlerts returns currently active weather alerts.
+//
+// Note: only the first page of results is returned. During high-activity events,
+// hundreds of alerts may be active nationally. There is no way to detect truncation
+// in the current API. For complete results, use GetAlertsByZone or GetAlertsByArea
+// with a known zone or state identifier.
 func (c *Client) GetActiveAlerts(opts ...httpclient.RequestOption) ([]Alert, error) {
 	var raw alertCollection
 	if err := c.client.Get("alerts/active", &raw, opts...); err != nil {
