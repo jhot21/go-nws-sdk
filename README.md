@@ -5,13 +5,13 @@ Go SDK for the [api.weather.gov](https://api.weather.gov) (NWS) public API.
 ## Installation
 
 ```bash
-go get codeberg.org/jhot/go-nws-sdk
+go get github.com/jhot21/go-nws-sdk
 ```
 
 ## Usage
 
 ```go
-import nws "codeberg.org/jhot/go-nws-sdk"
+import nws "github.com/jhot21/go-nws-sdk"
 
 c := nws.New("(myapp, contact@example.com)")
 ```
@@ -148,7 +148,7 @@ Non-2xx responses return `*apierror.APIError`:
 ```go
 import (
     "errors"
-    "codeberg.org/jhot/go-sdk-base/apierror"
+    "github.com/jhot21/go-sdk-base/apierror"
 )
 
 _, err := c.GetPoint(0, 0)
@@ -161,7 +161,7 @@ if errors.As(err, &apiErr) && apiErr.IsNotFound() {
 ## Example CLI
 
 ```bash
-go run codeberg.org/jhot/go-nws-sdk/cmd/nws 38.9 -77.0
+go run github.com/jhot21/go-nws-sdk/cmd/nws 38.9 -77.0
 ```
 
 ```

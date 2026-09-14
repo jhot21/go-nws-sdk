@@ -1,6 +1,6 @@
 # [ServiceName] API Client
 
-Go API client for [ServiceName]. Built on [`codeberg.org/jhot/go-sdk-base`](https://codeberg.org/jhot/go-sdk-base).
+Go API client for [ServiceName]. Built on [`github.com/jhot21/go-sdk-base`](https://github.com/jhot21/go-sdk-base).
 
 Module path: `[module-path]`
 
@@ -18,8 +18,8 @@ Module path: `[module-path]`
 
 ```go
 import (
-    "codeberg.org/jhot/go-sdk-base/httpclient"
-    "codeberg.org/jhot/go-sdk-base/env"
+    "github.com/jhot21/go-sdk-base/httpclient"
+    "github.com/jhot21/go-sdk-base/env"
 )
 
 type Client struct {
@@ -74,7 +74,7 @@ All methods return `*apierror.APIError` for non-2xx responses:
 ```go
 import (
     "errors"
-    "codeberg.org/jhot/go-sdk-base/apierror"
+    "github.com/jhot21/go-sdk-base/apierror"
 )
 
 var apiErr *apierror.APIError
@@ -91,7 +91,7 @@ if errors.As(err, &apiErr) {
 import (
     "net/http"
     "testing"
-    "codeberg.org/jhot/go-sdk-base/testutil"
+    "github.com/jhot21/go-sdk-base/testutil"
 )
 
 func TestGetThing(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/jhot21/go-sdk-base/testutil"
 )
 
 func TestGetCurrentConditions(t *testing.T) {

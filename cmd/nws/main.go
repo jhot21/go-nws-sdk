@@ -6,7 +6,7 @@ import (
 	"os"
 	"strconv"
 
-	nws "codeberg.org/jhot/go-nws-sdk"
+	nws "github.com/jhot21/go-nws-sdk"
 )
 
 const userAgent = "(go-nws-sdk, admin@jhot.me)"

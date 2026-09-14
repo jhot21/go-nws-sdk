@@ -4,7 +4,7 @@ package nws
 import (
 	"fmt"
 
-	"codeberg.org/jhot/go-sdk-base/httpclient"
+	"github.com/jhot21/go-sdk-base/httpclient"
 )
 
 // observationRaw uses UnitValue directly (which has the required json tags).

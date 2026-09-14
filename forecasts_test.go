@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/jhot21/go-sdk-base/testutil"
 )
 
 func TestGetForecast(t *testing.T) {

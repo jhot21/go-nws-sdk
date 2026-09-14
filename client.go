@@ -4,7 +4,7 @@ package nws
 import (
 	"strconv"
 
-	"codeberg.org/jhot/go-sdk-base/httpclient"
+	"github.com/jhot21/go-sdk-base/httpclient"
 )
 
 // Client is an NWS API client.

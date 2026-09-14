@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"testing"
 
-	"codeberg.org/jhot/go-sdk-base/httpclient"
-	"codeberg.org/jhot/go-sdk-base/testutil"
+	"github.com/jhot21/go-sdk-base/httpclient"
+	"github.com/jhot21/go-sdk-base/testutil"
 	"github.com/go-resty/resty/v2"
 )
 

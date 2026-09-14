@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"path"
 
-	"codeberg.org/jhot/go-sdk-base/httpclient"
+	"github.com/jhot21/go-sdk-base/httpclient"
 )
 
 // GetPoint resolves a lat/lon coordinate to an NWS grid point.
