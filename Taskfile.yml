@@ -25,3 +25,11 @@ tasks:
     desc: Run linter
     cmds:
       - golangci-lint run
+
+  tag:
+    desc: Create and push a semver git tag (requires VERSION variable, e.g. task tag VERSION=v0.1.0)
+    requires:
+      vars: [VERSION]
+    cmds:
+      - git tag {{.VERSION}}
+      - git push origin {{.VERSION}}
