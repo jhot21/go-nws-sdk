@@ -1,4 +1,4 @@
-module codeberg.org/jhot/go-nws-sdk/internal/gen
+module github.com/jhot21/go-nws-sdk/internal/gen
 
 go 1.26.1
 

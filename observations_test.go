@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/go-resty/resty/v2"
 	"github.com/jhot21/go-sdk-base/httpclient"
 	"github.com/jhot21/go-sdk-base/testutil"
-	"github.com/go-resty/resty/v2"
 )
 
 func TestGetStations(t *testing.T) {
